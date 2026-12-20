@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bus
+      POSTGRES_USER: bus
+      POSTGRES_PASSWORD: local-bus
+    ports:
+      - "127.0.0.1:55439:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bus"]
+      interval: 2s
+      retries: 20
+volumes:
+  postgres_data:

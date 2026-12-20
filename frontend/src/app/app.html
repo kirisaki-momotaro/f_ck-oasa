@@ -1,0 +1,59 @@
+@if (user()) {
+  <app-stops />
+} @else {
+  <main class="auth" [class.signup]="signup">
+    @if (signup) {
+      <button class="back" (click)="switchForm()" [disabled]="busy()"><pixel-icon name="arrow"/>Log in</button>
+    }
+    <section class="sign">
+      @if (!signup) { <span class="code-tab">000000</span> }
+      <div class="led">
+        <div class="board-title"><span>ΓΡΑΜΜΗ/LINE · ΔΙΑΔΡΟΜΗ/ROUTE</span>ΑΦΙΞΗ/ARRIVAL</div>
+        <div class="sign-line"><h1>{{ signup ? 'NEW RIDER' : 'F*CK OASA' }}</h1>{{signup ? '1′' : 'NOW'}}</div>
+        @if (!signup) { <div class="sign-line">040 SYNTAGMA <span class="infinity">~∞′</span></div> }
+        <div class="marquee"><span>{{signup ? 'WELCOME ABOARD · NEXT STOP: ATHENS' : 'ΓΡΑΜΜΗ 040: PILOT MODE. AGAIN.'}}</span></div>
+        @if (!signup) { <div class="parody"><span>συγκοινωνίες… <b>κάποτε</b></span>no www, just vibes</div> }
+      </div>
+      @if (signup) { <b class="sticker welcome">ΚΑΛΩΣ ΗΡΘΕΣ!</b> }
+      @else { <b class="sticker waiting">ΑΚΟΜΑ ΠΕΡΙΜΕΝΕΙΣ;</b><b class="sticker guessing">NO MORE GUESSING</b> }
+    </section>
+    <form ngNativeValidate (ngSubmit)="submit()" class="card">
+      <div class="pass"><strong>{{signup ? 'Get your pass' : 'Boarding pass'}}</strong><span class="tag">{{signup ? 'FREE · ΔΩΡΕΑΝ' : 'ΕΙΣΙΤΗΡΙΟ'}}</span></div>
+      @if (signup) {
+        <label for="nickname">What do we call you?</label>
+        <input id="nickname" name="nickname" autocomplete="nickname" placeholder="Name or nickname" maxlength="60" required pattern=".*\S.*" [(ngModel)]="nickname">
+      }
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" [(ngModel)]="email">
+      <div class="password-label"><label for="password">Password</label>
+        @if (!signup) { <button type="button" class="link" (click)="help.showModal()">Forgot it? Happens.</button> }
+      </div>
+      <div class="password">
+        <input id="password" name="password" [type]="show ? 'text' : 'password'" [autocomplete]="signup ? 'new-password' : 'current-password'" [placeholder]="signup ? '8+ characters' : '••••••••'" required minlength="8" maxlength="72" [(ngModel)]="password">
+        <button type="button" [attr.aria-label]="show ? 'Hide password' : 'Show password'" [attr.aria-pressed]="show" (click)="show = !show"><pixel-icon name="eye"/></button>
+      </div>
+      @if (signup) {
+        <div class="agreement"><input id="agree" type="checkbox" name="agree" required [(ngModel)]="agreed">
+          <span><label for="agree">I agree to the </label><button class="link" type="button" (click)="help.showModal()">terms</button><label for="agree"> and promise not to blame the app when the 040 is late.</label></span>
+        </div>
+      }
+      @if (error()) { <p role="alert">{{error()}}</p> }
+      <button class="primary" [disabled]="busy()">{{busy() ? 'Please wait…' : signup ? 'Get my pass' : 'Hop on'}} <pixel-icon name="arrow"/></button>
+    </form>
+    <footer>
+      <div class="road"><span><img src="/bus.svg" alt=""> beep beep</span></div>
+      <div class="switch">{{signup ? 'Already riding?' : 'New here?'}} <button class="link" [disabled]="busy()" (click)="switchForm()">{{ signup ? 'Log in' : 'Get a pass' }}</button></div>
+      Not affiliated with OASA or OASA Telematics.
+    </footer>
+    <dialog #help class="card">
+      <h2>{{signup ? 'Rider terms' : 'Forgot your password?'}}</h2>
+      @if (signup) {
+        <p>This unofficial app stores your account and saved stops. Nearby sends your coordinates to OASA via our server. You can decline location access and search instead.</p>
+        <p>Arrival times are predictions. A ~ means the bus has stopped reporting.</p>
+      } @else {
+        <p>Password resets aren’t available yet. Check the saved passwords in your browser or password manager.</p>
+      }
+      <button class="primary" (click)="help.close()">Got it</button>
+    </dialog>
+  </main>
+}

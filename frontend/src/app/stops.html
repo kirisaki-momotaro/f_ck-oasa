@@ -1,0 +1,102 @@
+<main class="stops" [class.pop]="popping">
+  <ng-template #star let-stop>
+    <button class="square star" [class.saved]="has(stop)" [disabled]="busy() || !loaded()" (click)="toggle(stop)"
+      [attr.aria-label]="has(stop) ? 'Remove from favourites' : 'Add to favourites'">
+      <pixel-icon [class.bounce]="popped() === stop.code" [name]="has(stop) ? 'star' : 'outline'"/>
+    </button>
+  </ng-template>
+  @if (error()) { <p role="alert">{{error()}}</p> }
+  @if (selected(); as stop) {
+    <section class="screen detail">
+      <button class="back" (click)="back()"><pixel-icon name="arrow"/>{{searching() ? 'Search' : favourites() ? 'Favourites' : 'Nearby'}}</button>
+      <h1>{{title(stop)}}</h1>
+      <div class="location"><span class="tag">{{stop.sign || stop.code}}</span> {{stop.street || stop.name}}</div>
+      <div class="actions">
+        <a class="maps" target="_blank" rel="noopener noreferrer" [href]="map(stop)"><pixel-icon name="pin"/>Open in Google Maps</a>
+        <ng-container *ngTemplateOutlet="star; context: {$implicit: stop}"/>
+      </div>
+      <app-arrivals [code]="stop.code" [detail]="true"/>
+    </section>
+  } @else {
+    <header class="row">
+      <span class="tag">F*CK OASA</span>
+      <button class="logout" (click)="logout()">Sign out</button>
+    </header>
+    @if (searching()) {
+      <section class="screen">
+        <h1>Search stops</h1>
+        <p>By name or the code on the sign.</p>
+        <div class="actions">
+          <button class="reverse" aria-label="Back" (click)="back()"><pixel-icon name="arrow"/></button>
+          <div class="search">
+            <pixel-icon name="search"/>
+            <input id="search" aria-label="Search stop name or code" maxlength="80" [value]="query()" (input)="search($any($event.target).value)" (keydown.escape)="back()" placeholder="Stop name or code">
+            @if (query()) { <button aria-label="Clear" (click)="search('')"><pixel-icon name="close"/></button> }
+          </div>
+        </div>
+        @if (finding()) { <p role="status">Finding stops…</p> }
+        @else if (searchError()) { <p role="alert">Search unavailable. Try again.</p> }
+        @else if (query().trim()) {
+          <h2 class="caption">Stops · {{results().length === 30 ? 'First 30' : results().length}} results</h2>
+          @for (stop of results(); track stop.code) {
+            <button class="card result" (click)="open(stop)">
+              <span>
+                @let name = title(stop);
+                @let index = name.indexOf(query().trim().toUpperCase());
+                @if (index >= 0) {
+                  <b>{{name.slice(0,index)}}<mark>{{name.slice(index,index + query().trim().length)}}</mark>{{name.slice(index + query().trim().length)}}</b>
+                } @else { <b>{{name}}</b> }
+                <small>{{stop.name}}</small>
+              </span>
+              <span class="tag">{{stop.sign || stop.code}}</span><pixel-icon name="chevron"/>
+            </button>
+          } @empty { <p>Check the spelling or try the stop code.</p> }
+        }
+        @if (recent.length) {
+          <h2 class="caption">Recent</h2>
+          @for (stop of recent; track stop.code) {
+            <button class="card result recent" (click)="open(stop)"><pixel-icon name="clock"/><b>{{title(stop)}}</b><span class="tag">{{stop.sign || stop.code}}</span></button>
+          }
+        }
+        <p class="tip">Tip: type the code on the stop sign, e.g. 240091.</p>
+      </section>
+    } @else {
+      <section class="screen">
+        <h1>{{favourites() ? 'Favourites' : 'Nearby stops'}}</h1>
+        @if (favourites()) { <p>Your stops, next bus first.</p> }
+        @else {
+          <button class="position" [disabled]="locating()" (click)="locate()" aria-label="Refresh location">
+            <pixel-icon name="nearby"/>
+            {{locating() ? 'Finding stops…' : (fallback() ? 'Syntagma · Location off' : 'Your location') + ' · ' + within() + ' within 150 m'}}
+          </button>
+          <button class="search" (click)="openSearch()"><pixel-icon name="search"/> Search stop name or code</button>
+        }
+        @if (!favourites() && locating() || favourites() && !loaded() && !error()) {
+          <div class="led message loading"><span>· · ·</span></div>
+        } @else {
+          @for (stop of list(); track stop.code) {
+            <article class="card">
+              <div class="actions">
+                <button class="stop" (click)="open(stop)">
+                  <b>{{title(stop)}}</b>
+                  <small>@if (!favourites()) { {{distance(stop)}} m · {{walk(stop)}} min walk · } @else { {{stop.street || stop.name}} · }#{{stop.sign || stop.code}}</small>
+                </button>
+                <a class="square" target="_blank" rel="noopener noreferrer" [href]="map(stop)" [attr.aria-label]="'Open ' + title(stop) + ' in Google Maps'"><pixel-icon name="pin"/></a>
+                <ng-container *ngTemplateOutlet="star; context: {$implicit: stop}"/>
+              </div>
+              <button class="preview" (click)="open(stop)" [attr.aria-label]="'View arrivals for ' + title(stop)">
+                <app-arrivals [code]="stop.code" [favourite]="favourites()" (firstDue)="setDue(stop.code, $event)"/>
+              </button>
+            </article>
+          } @empty {
+            @if (!error()) { <p>{{favourites() ? 'Tap a star at a stop to save it here.' : 'No stops nearby. Try searching by name.'}}</p> }
+          }
+        }
+      </section>
+    }
+    <nav>
+      <button [class.active]="!favourites()" (click)="tab(false)"><pixel-icon name="nearby"/>Nearby</button>
+      <button [class.active]="favourites()" (click)="tab(true)"><pixel-icon [name]="favourites() ? 'star' : 'outline'"/>Favourites</button>
+    </nav>
+  }
+</main>

@@ -1,0 +1,15 @@
+{
+  "version":1,"cli":{"analytics":false},
+  "projects":{"bus":{"projectType":"application","root":"","sourceRoot":"src",
+    "architect":{
+      "build":{"builder":"@angular/build:application","options":{
+        "browser":"src/main.ts","index":"src/index.html","tsConfig":"tsconfig.json",
+        "assets":[{"glob":"**/*","input":"public"}],"styles":["src/styles.css"],
+        "outputPath":"dist/bus"
+      },"configurations":{"production":{"serviceWorker":"ngsw-config.json","outputHashing":"all"},
+        "development":{"optimization":false,"sourceMap":true}},"defaultConfiguration":"production"},
+      "serve":{"builder":"@angular/build:dev-server","options":{
+        "buildTarget":"bus:build:development","proxyConfig":"proxy.json"}}
+    }
+  }}
+}

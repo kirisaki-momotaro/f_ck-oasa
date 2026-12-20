@@ -1,0 +1,28 @@
+name: bus-example
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: ../deployment/docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      COOKIE_SECURE: "true"
+      DB_URL: ${DB_URL:?Set DB_URL}
+      DB_USER: ${DB_USER:?Set DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+  web:
+    build:
+      context: ./frontend
+      dockerfile: ../deployment/docker/frontend.Dockerfile
+      additional_contexts:
+        nginx_config: ./deployment/docker/nginx
+    depends_on: [api]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ && wget -qO /dev/null http://127.0.0.1/api/session"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:8080:80"

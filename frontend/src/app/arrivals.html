@@ -1,0 +1,43 @@
+@if (detail()) {
+  <button class="caption status" (click)="refresh(true)" aria-label="Refresh arrivals">
+    @if (board(); as data) {
+      @if (data.available) {
+        @for (result of [data]; track result) { <i></i> }
+        Live · Updated {{age()}} s ago
+      } @else { Feed offline · Retrying }
+    } @else { {{ failed() ? 'Offline · Retrying' : 'Checking arrivals' }} }
+  </button>
+}
+<div class="led board" [class.full]="detail()">
+  @if (detail()) { <div class="board-title"><span>ΓΡΑΜΜΗ · ΔΙΑΔΡΟΜΗ</span>ΑΦΙΞΗ</div> }
+  @if (updating()) { <div class="message">UPDATING…</div> }
+  @else if (failed()) { <div class="message">OFFLINE · RETRYING</div> }
+  @else if (!board()) { <div class="message loading" aria-label="Loading arrivals"><span>· · ·</span></div> }
+  @else {
+    @for (row of rows(); track row.key) {
+      <div class="arrival" [class.estimate]="row.estimated">
+        <div class="line"><span>{{row.line}}</span><span [title]="row.full">{{row.destination}}</span></div>
+        <span class="time" [attr.aria-label]="(row.estimated ? 'Estimated ' : '') + row.minutes + ' minutes'">
+          @if (row.estimated) { <span class="tilde">~</span> }{{row.minutes}}′
+        </span>
+        @if (detail()) {
+          <small>{{row.estimated ? 'SIGNAL LOST ' + row.lost + ' MIN AGO' : row.full}}</small>
+          <small class="time">{{row.estimated ? '~' : ''}}{{row.time}}</small>
+        }
+      </div>
+    } @empty {
+      <div class="message">{{board()?.available ? 'NO ARRIVALS REPORTED' : 'FEED OFFLINE · RETRYING'}}</div>
+    }
+  }
+</div>
+@if (detail()) {
+  <p class="explain"><b>~ means estimated.</b> The bus stopped reporting, so we keep counting down from its last known time.</p>
+  @if (routeError()) { <p>Line names unavailable.</p> }
+  @if (routes().length) {
+    <details><summary>All routes at this stop</summary>
+      @for (route of routes(); track route.RouteCode) {
+        <p><b>{{route.LineID}}</b> {{route.RouteDescr}}</p>
+      }
+    </details>
+  }
+}

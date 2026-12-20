@@ -1,0 +1,9 @@
+.env*
+compose.*.yaml
+!compose.prod.yaml
+node_modules/
+.angular/
+dist/
+target/
+*.log
+.idea/
