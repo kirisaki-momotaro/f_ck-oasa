@@ -9,3 +9,4 @@
 - Keep LED arrival rows shared between previews and full boards. Preserve leading zeroes on printed sign numbers and use the numeric code for API requests. Check X95, a missing vehicle and the countdown between polls.
 - Use the local pixel icons and fonts. Keep motion stepped and verify reduced motion at 320px and 390px. Test search by Greek and English name, printed code, the back button and pull to refresh.
 - Keep deployment examples portable. Validate compose.prod.yaml with synthetic database settings and check that missing credentials stop startup.
+- Capture README screenshots with a synthetic account and location permission denied. Check visible data and PNG metadata before adding them.

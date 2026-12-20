@@ -2,6 +2,14 @@
 
 An unofficial mobile web app for Athens buses. Create an account, allow location access and tap a stop to see arrivals. Tap a star to save a stop. The Favourites screen sorts by next arrival. Pull down to refresh the boards or tap the update time on a stop. Google Maps opens separately. Without location access the list starts at Syntagma Square.
 
+## Screenshots
+
+| Nearby stops | Stop search | Live arrivals |
+| --- | --- | --- |
+| ![Nearby stops at Syntagma with location off](docs/screenshots/nearby.png) | ![Search results for Syntagma with printed stop codes](docs/screenshots/search.png) | ![X95 arrivals at Syntagma with countdowns and local times](docs/screenshots/arrivals.png) |
+
+These screenshots use the default location, Syntagma Square, with browser location access turned off. Arrival times reflect the moment of capture.
+
 ## Development
 
 Use Node 22.12+, npm, Java 21+, Maven 3.9+, Docker Compose v2 and Make. Run `make dev` and open http://localhost:4200. Angular proxies /api to Spring Boot on loopback port 18082. PostgreSQL 16 runs in Docker on loopback port 55439 with local-only test credentials. Flyway applies migrations on startup. Stop the apps with Ctrl+C and run `make db-stop` to stop the database without removing data.
