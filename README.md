@@ -25,4 +25,6 @@ Use a dedicated PostgreSQL database reachable from the API container. Supply `DB
 
 Run `make docker-prod` to build and start the API and web containers. The web server listens on the host at `127.0.0.1:8080`. Use a local HTTPS reverse proxy for secure cookies and geolocation. Rate-limit sign-in and registration per client and omit query strings from access logs. The service worker caches static assets only.
 
+Back up the database before upgrading. Flyway applies schema changes when the API starts. To rotate a password, update the database account and the deployment secret together. Changing the environment alone leaves the database password unchanged.
+
 Verify /api/session and test account creation, sign-out, login, saving and removing a stop, denied location and installation on a phone. Accounts use email and password without email verification or password recovery.
