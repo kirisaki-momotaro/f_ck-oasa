@@ -35,4 +35,4 @@ Run `make docker-prod` to build and start the API and web containers. The web se
 
 Back up the database before upgrading. Flyway applies schema changes when the API starts. To rotate a password, update the database account and the deployment secret together. Changing the environment alone leaves the database password unchanged.
 
-Verify /api/session and test account creation, sign-out, login, saving and removing a stop, denied location and installation on a phone. Accounts use email and password without email verification or password recovery.
+Verify /api/session and test account creation, sign-out, login, saving and removing a stop, denied location and installation on a phone. Sign-in lasts up to 30 days across browser restarts. Signing out or restarting the API ends it sooner. Sign out on shared devices. Accounts use email and password without email verification or password recovery.
